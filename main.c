@@ -1,3 +1,5 @@
+// teste de sincronização com o GitHub via VS Code
+
 /*
  * ATIVIDADE: CALCULADORA POS-FIXA (PILHA)
  *
