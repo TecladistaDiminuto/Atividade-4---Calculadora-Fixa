@@ -22,6 +22,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "pilha.h"
+#include <ctype.h>
+#include <stdlib.h>
 
 #define TAMANHO_MAXIMO 256
 
@@ -29,7 +31,8 @@ int main(void) {
     char expressao[TAMANHO_MAXIMO];
     char *parte;
 
-    while (1) {
+    while(1) {
+    
         printf("\nExpressao pos-fixa (ou 'fim' para sair): ");
         if (fgets(expressao, TAMANHO_MAXIMO, stdin) == NULL) {
             break;
@@ -39,12 +42,63 @@ int main(void) {
         if (strcmp(expressao, "fim") == 0) {
             break;
         }
+        
+        Pilha*p = pilha_criar();
+        int erro = 0;
 
         parte = strtok(expressao, " ");
         while (parte != NULL) {
-            printf("Parte lida: %s\n", parte);
+            
+            if (strlen(parte)==1&&(parte[0]=='+'||parte[0]=='-'||parte[0]=='*'||parte[0]=='/')){
+                int b, a;
+                if (!pilha_desempilhar(p, &b) || !pilha_desempilhar(p, &a)) {
+                    printf("Erro: expressao invalida\n");
+                    erro = 1;
+                    break;
+                }
+                if (parte[0] == '/' && b == 0) {
+                    printf("Erro: divisao por zero\n");
+                    erro = 1;
+                    break;
+                }
+                int resultado;
+                switch (parte[0]) {
+                    case '+': resultado = a + b; break;
+                    case '-': resultado = a - b; break;
+                    case '*': resultado = a * b; break;
+                    case '/': resultado = a / b; break;
+                }
+                pilha_empilhar(p, resultado);
+            
+            } else{
+               int eh_numero = 1;
+               
+               for(int i=0;parte[i]!='\0';i++){
+                   if(!isdigit((unsigned char)parte[i])){
+                       eh_numero = 0;
+                       break;
+                   }
+               }
+               if (eh_numero) {
+                   int numero = atoi(parte);
+                   pilha_empilhar(p, numero);
+               } else {
+                   printf("Erro: expressao invalida\n");
+                   erro = 1;
+                   break;
+               }
+            }
             parte = strtok(NULL, " ");
         }
+        if (!erro) {
+            int resultado_final;
+            if (!pilha_desempilhar(p, &resultado_final)||!pilha_vazia(p)) {
+                printf("Erro: expressao invalida\n");
+            } else {
+                printf("Resultado: %d\n", resultado_final);
+            }
+        }
+        pilha_destruir(p);
     }
 
     printf("Encerrando...\n");
